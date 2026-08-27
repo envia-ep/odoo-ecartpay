@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="static/description/logo.png" alt="Ecart Pay" width="180" />
+<img src="payment_ecartpay/static/description/logo.png" alt="Ecart Pay" width="180" />
 
 # Payment Provider: Ecart Pay for Odoo
 
@@ -69,14 +69,23 @@ wallets) can be enabled without touching your Odoo instance.
 
 ### From source (recommended)
 
-1. Clone this repository inside your Odoo `addons` (or custom addons) folder:
+1. Clone this repository next to your Odoo addons and register it in the `addons_path` (this is
+   how OCA repositories are usually installed):
 
    ```bash
-   cd /path/to/odoo/custom-addons
-   git clone git@github.com:envia-ep/odoo-ecartpay.git payment_ecartpay
+   cd /path/to/odoo
+   git clone -b 19.0 https://github.com/envia-ep/odoo-ecartpay.git
    ```
 
-2. Restart Odoo with the `--dev=reload` flag (or restart the container).
+   Then add `/path/to/odoo/odoo-ecartpay` to your `addons_path` (in `odoo.conf` or on the CLI).
+
+   Alternatively, copy only the module folder into your existing custom addons directory:
+
+   ```bash
+   cp -r odoo-ecartpay/payment_ecartpay /path/to/odoo/custom-addons/
+   ```
+
+2. Restart Odoo (or use `--dev=reload` while developing).
 
 3. In Odoo, go to **Apps**, click **Update Apps List**, search for _Ecart Pay_ and install
    **Payment Provider: Ecart Pay**.
@@ -134,27 +143,31 @@ See [`docs.ecartpay.com/docs/webhook-authentication`](https://docs.ecartpay.com/
 
 ## Development
 
-### Layout
+### Repository layout
 
 ```
-payment_ecartpay/
-├── __init__.py
-├── __manifest__.py
-├── const.py                # Status mapping, endpoints
-├── controllers/
-│   └── main.py             # /payment/ecartpay/{webhook,return}
-├── data/
-│   └── payment_provider_data.xml
-├── models/
-│   ├── payment_provider.py     # Auth token + webhook secret provisioning
-│   └── payment_transaction.py  # Order creation + refunds
-├── static/
-│   ├── description/            # Icon and Odoo Apps Store description
-│   └── src/img/ecartpay.png
-├── tests/                      # Unit tests
-└── views/
-    ├── payment_ecartpay_templates.xml
-    └── payment_provider_views.xml
+odoo-ecartpay/                       # Repository root
+├── README.md
+├── LICENSE
+├── .gitignore
+└── payment_ecartpay/                # Odoo module (this is what Odoo installs)
+    ├── __init__.py
+    ├── __manifest__.py
+    ├── const.py                    # Status mapping, endpoints
+    ├── controllers/
+    │   └── main.py                 # /payment/ecartpay/{webhook,return}
+    ├── data/
+    │   └── payment_provider_data.xml
+    ├── models/
+    │   ├── payment_provider.py     # Auth token + webhook secret provisioning
+    │   └── payment_transaction.py  # Order creation + refunds
+    ├── static/
+    │   ├── description/            # Icon and Odoo Apps Store description
+    │   └── src/img/ecartpay.png
+    ├── tests/                      # Unit tests
+    └── views/
+        ├── payment_ecartpay_templates.xml
+        └── payment_provider_views.xml
 ```
 
 ### Running tests
