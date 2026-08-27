@@ -176,6 +176,23 @@ odoo-ecartpay/                       # Repository root
 odoo-bin -d <db> -i payment_ecartpay --test-enable --stop-after-init
 ```
 
+### Building an installable ZIP
+
+To produce a clean, Odoo-installable ZIP of the module (matches the layout expected by
+_Apps → Import Module_), run:
+
+```bash
+./scripts/build-zip.sh
+```
+
+The output is written to `dist/payment_ecartpay-<version>.zip`, where `<version>` is read from
+the manifest. The build excludes `__pycache__`, `*.pyc`, `.DS_Store`, `.git/` and the repo-level
+docs. To ship without the `tests/` folder use:
+
+```bash
+INCLUDE_TESTS=0 ./scripts/build-zip.sh
+```
+
 ## Roadmap
 
 - [ ] Transparent checkout (in-page card form).
