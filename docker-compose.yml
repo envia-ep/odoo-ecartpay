@@ -36,6 +36,14 @@ services:
       HOST: db
       USER: ${POSTGRES_USER:-odoo}
       PASSWORD: ${POSTGRES_PASSWORD:-odoo}
+    # Override the DB credentials on the CLI so they always match POSTGRES_USER
+    # and POSTGRES_PASSWORD (odoo.conf does not interpolate environment vars).
+    command: >
+      odoo
+      --db_host=db
+      --db_port=5432
+      --db_user=${POSTGRES_USER:-odoo}
+      --db_password=${POSTGRES_PASSWORD:-odoo}
     volumes:
       - odoo-data:/var/lib/odoo
       - ./payment_ecartpay:/mnt/extra-addons/payment_ecartpay:ro
