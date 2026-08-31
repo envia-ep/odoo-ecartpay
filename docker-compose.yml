@@ -1,0 +1,50 @@
+# Local demo stack for the Ecart Pay Odoo module.
+#
+# Quick start:
+#   cp .env.example .env
+#   docker compose up -d
+#   open http://localhost:8069
+#
+# When creating the database, tick "Load demonstration data". After that go to
+# Apps -> Update Apps List -> install "Payment Provider: Ecart Pay" and paste
+# your Ecart Pay sandbox keys in the provider form.
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: ecartpay-odoo-db
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: ${POSTGRES_USER:-odoo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-odoo}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-odoo}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  odoo:
+    image: odoo:19
+    container_name: ecartpay-odoo
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      HOST: db
+      USER: ${POSTGRES_USER:-odoo}
+      PASSWORD: ${POSTGRES_PASSWORD:-odoo}
+    volumes:
+      - odoo-data:/var/lib/odoo
+      - ./payment_ecartpay:/mnt/extra-addons/payment_ecartpay:ro
+      - ./docker/odoo.conf:/etc/odoo/odoo.conf:ro
+    ports:
+      - "${ODOO_PORT:-8069}:8069"
+      - "${ODOO_LONGPOLLING_PORT:-8072}:8072"
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  odoo-data:

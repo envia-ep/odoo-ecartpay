@@ -32,6 +32,7 @@ wallets) can be enabled without touching your Odoo instance.
 - [Features](#features)
 - [Requirements](#requirements)
 - [Installation](#installation)
+- [Local demo with Docker](#local-demo-with-docker)
 - [Configuration](#configuration)
 - [How it works](#how-it-works)
 - [Webhook signature](#webhook-signature)
@@ -94,6 +95,64 @@ wallets) can be enabled without touching your Odoo instance.
 
 The module will also be available on the Odoo Apps Store. Once published, you can install it
 directly from **Apps → Update Apps List → Ecart Pay**.
+
+## Local demo with Docker
+
+The repository ships a `docker-compose.yml` that spins up **Odoo 19 Community + PostgreSQL 16**
+with the module already mounted, so anyone (typically the commercial team) can try the flow end
+to end against the Ecart Pay sandbox.
+
+### Prerequisites
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine + Compose).
+- A pair of **sandbox** API keys from your Ecart Pay account (`Dev Tools → Credentials`).
+
+### First run
+
+```bash
+git clone -b 19.0 https://github.com/envia-ep/odoo-ecartpay.git
+cd odoo-ecartpay
+cp .env.example .env      # tweak passwords/ports if you want
+docker compose up -d
+```
+
+Open <http://localhost:8069>. On the "Create a database" screen use:
+
+- **Master password**: `admin` (or the one you set in `docker/odoo.conf`).
+- **Database name**: e.g. `demo`.
+- **Country**: your target country (México is a good default).
+- **Load demonstration data**: ✅ checked (recommended for the sales team demo).
+
+Once logged in as admin:
+
+1. Go to **Apps → Update Apps List → search "Ecart Pay" → Install**.
+2. Open the provider under **Accounting → Configuration → Payment Providers → Ecart Pay**.
+3. Paste your **sandbox** public and private keys, keep the state on **Test Mode** and hit
+   _Save_. The webhook secret and the accounting payment method line are provisioned
+   automatically.
+4. Publish the provider so it shows up on the storefront.
+
+The module already points to `https://sandbox.ecartpay.com/api` while the provider is in
+_Test Mode_, so no extra env var is needed.
+
+### Sharing the demo with the sales team
+
+For a public URL you can deploy the exact same stack to any Docker-friendly host (Fly.io,
+Railway, DigitalOcean, GCP Cloud Run, AWS ECS, etc.). Just make sure to:
+
+- Set `list_db = False` in `docker/odoo.conf` before exposing publicly.
+- Change `admin_passwd` in `docker/odoo.conf` (or override it via environment).
+- Serve behind HTTPS (any of the mentioned providers gives you TLS out of the box). Ecart Pay
+  requires an HTTPS URL for webhooks in production.
+
+### Useful commands
+
+```bash
+docker compose logs -f odoo    # tail Odoo logs
+docker compose exec odoo bash  # shell inside the container
+docker compose down            # stop the stack (keeps data)
+docker compose down -v         # ⚠ stop and wipe the database + filestore
+```
 
 ## Configuration
 

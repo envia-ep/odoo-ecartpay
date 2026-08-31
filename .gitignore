@@ -48,3 +48,7 @@ coverage.xml
 # Local packaging output
 *.zip
 *.tar.gz
+
+# Docker
+.env
+docker-volumes/
