@@ -110,6 +110,8 @@ class PaymentProvider(models.Model):
         :return: None
         """
         for provider in self.filtered(lambda p: p.code == 'ecartpay' and p.state != 'disabled'):
+            if 'journal_id' not in provider._fields:
+                continue
             if provider.journal_id and hasattr(provider, '_ensure_payment_method_line'):
                 provider._ensure_payment_method_line()
 
